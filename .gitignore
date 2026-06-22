@@ -1,0 +1,10 @@
+node_modules/
+dist/
+.env
+.env.local
+chroma_db/
+*.log
+data/
+.next/
+uploads/
+*.tsbuildinfo

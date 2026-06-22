@@ -1,0 +1,48 @@
+services:
+  chromadb:
+    image: chromadb/chroma:latest
+    volumes:
+      - chroma-data:/data
+    environment:
+      - IS_PERSISTENT=TRUE
+      - ANONYMIZED_TELEMETRY=FALSE
+    healthcheck:
+      test: ["CMD-SHELL", "bash -c 'exec 3<>/dev/tcp/127.0.0.1/8000'"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 30s
+
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    ports:
+      - "${PORT:-3000}:3000"
+    volumes:
+      - db-data:/app/data
+      - uploads-data:/app/uploads
+    environment:
+      - DATABASE_URL=file:../data/docchat.db
+      - CHROMA_URL=http://chromadb:8000
+      - UPLOADS_DIR=./uploads
+      - PORT=3000
+      - JWT_SECRET=${JWT_SECRET:-change-me-to-a-random-secret-at-least-32-characters}
+      - OPENAI_API_KEY=${OPENAI_API_KEY:-}
+      - AZURE_OPENAI_API_KEY=${AZURE_OPENAI_API_KEY:-}
+      - AZURE_OPENAI_ENDPOINT=${AZURE_OPENAI_ENDPOINT:-}
+      - AZURE_OPENAI_API_VERSION=${AZURE_OPENAI_API_VERSION:-2024-12-01-preview}
+      - EMBEDDING_MODEL=${EMBEDDING_MODEL:-text-embedding-3-small}
+      - CHAT_MODEL=${CHAT_MODEL:-gpt-4o-mini}
+      - COLLECTION_NAME=${COLLECTION_NAME:-docchat_kb}
+      - CHUNK_SIZE=${CHUNK_SIZE:-800}
+      - CHUNK_OVERLAP=${CHUNK_OVERLAP:-100}
+      - TOP_K=${TOP_K:-5}
+    depends_on:
+      chromadb:
+        condition: service_healthy
+
+volumes:
+  db-data:
+  uploads-data:
+  chroma-data:

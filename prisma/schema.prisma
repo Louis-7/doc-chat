@@ -1,0 +1,68 @@
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+model User {
+  id           String        @id @default(cuid())
+  username     String        @unique
+  passwordHash String        @map("password_hash")
+  createdAt    DateTime      @default(now()) @map("created_at")
+  sessions     ChatSession[]
+  files        UploadedFile[]
+
+  @@map("users")
+}
+
+model UploadedFile {
+  id           String   @id @default(cuid())
+  filename     String
+  storedPath   String   @map("stored_path")
+  fileSize     Int      @map("file_size")
+  mimeType     String   @map("mime_type")
+  chromaSource String   @map("chroma_source")
+  chunkCount   Int      @default(0) @map("chunk_count")
+  status       String   @default("pending")
+  uploadedBy   String   @map("uploaded_by")
+  user         User     @relation(fields: [uploadedBy], references: [id])
+  createdAt    DateTime @default(now()) @map("created_at")
+  updatedAt    DateTime @updatedAt @map("updated_at")
+
+  @@map("uploaded_files")
+}
+
+model ChatSession {
+  id        String    @id @default(cuid())
+  title     String    @default("New Chat")
+  userId    String    @map("user_id")
+  user      User      @relation(fields: [userId], references: [id])
+  createdAt DateTime  @default(now()) @map("created_at")
+  updatedAt DateTime  @updatedAt @map("updated_at")
+  messages  Message[]
+
+  @@map("chat_sessions")
+}
+
+model Message {
+  id        String      @id @default(cuid())
+  sessionId String      @map("session_id")
+  session   ChatSession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  role      String
+  content   String
+  sources   String?
+  createdAt DateTime    @default(now()) @map("created_at")
+
+  @@map("messages")
+}
+
+model Setting {
+  key       String   @id
+  value     String
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@map("settings")
+}

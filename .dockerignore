@@ -1,0 +1,12 @@
+node_modules
+.next
+data
+uploads
+chroma_db
+.git
+.env
+.env.local
+*.log
+*.tsbuildinfo
+.vscode
+.claude
