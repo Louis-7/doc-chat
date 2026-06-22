@@ -16,7 +16,9 @@ cp .env.docker.example .env
 docker compose up --build
 ```
 
-Open [http://localhost:3000](http://localhost:3000) and log in with `admin` / `changeme`.
+Open [http://localhost:3000](http://localhost:3000) and log in. Default credentials are in [`prisma/seed.ts`](prisma/seed.ts).
+
+**First step:** open **Settings** and choose your LLM provider (OpenAI or Azure OpenAI), enter your API key, and save.
 
 ### Local Development
 
@@ -38,7 +40,9 @@ npx prisma db seed
 npm run dev
 ```
 
-App runs at [http://localhost:3002](http://localhost:3002).
+Open [http://localhost:3002](http://localhost:3002) and log in. Default credentials are in [`prisma/seed.ts`](prisma/seed.ts) (created by `npx prisma db seed`).
+
+**First step:** open **Settings** (`/settings`) and choose your LLM provider (OpenAI or Azure OpenAI), enter your API key, and save.
 
 ## What It Does
 
